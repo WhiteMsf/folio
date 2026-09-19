@@ -1084,6 +1084,8 @@ SavePath:
     jz .save_close_temp_error
     mov rcx, r13
     call CloseHandle
+    test eax, eax
+    jz .save_cleanup_temp
     mov r13d, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH
     lea rcx, [rel temp_path]
     lea rdx, [rel current_path]

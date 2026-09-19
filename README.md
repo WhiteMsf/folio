@@ -38,11 +38,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\build_test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\text_test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\process_test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\edit_layout_test.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\prompt_cancel_test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\pe_test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\file_roundtrip_test.ps1
 ```
 
 The build, text conversion, startup, resize, and clean-close tests pass in the current environment. The file round-trip harness currently reaches the native path prompt but cannot inject interactive text in this non-interactive desktop session; it remains intentionally red until the real UI path-entry flow is exercised. No visual desktop automation surface is available in this session.
+
+## Manual validation record
+
+In an interactive Windows session, the basic file flow was manually validated: created `hello.txt`, typed `hello world`, saved it, cleared the editor, reopened the file, and recovered the original text. This manual result is recorded separately from the automated round-trip harness, which remains red because its synthetic path-entry injection is not valid in the current session.
+
+Additional validation status: Unicode conversion (accented text and supplementary-plane emoji) passes in the independent text tests; prompt cancellation passes automatically; same-path replacement and failure cleanup are implemented but still require interactive I/O-failure validation. No result is claimed for a failure case that was not actually induced.
 
 ## Limitations
 
