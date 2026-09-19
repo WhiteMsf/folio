@@ -1,5 +1,6 @@
 param(
-    [switch]$Minimal
+    [switch]$Minimal,
+    [switch]$TextTest
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,6 +27,17 @@ if ($Minimal) {
     $exe = Join-Path $build 'minimal.exe'
     Invoke-Tool $nasm @('-f','win64',(Join-Path $repo 'tests\minimal.asm'),'-o',$obj)
     Invoke-Tool $lld @('/subsystem:console','/entry:Start','/nodefaultlib','/machine:x64',('/out:' + $exe),$obj,$kernel32)
+    Write-Output "Built $exe"
+    exit 0
+}
+
+if ($TextTest) {
+    $textObj = Join-Path $build 'text.obj'
+    $testObj = Join-Path $build 'text_tests.obj'
+    $exe = Join-Path $build 'text-tests.exe'
+    Invoke-Tool $nasm @('-f','win64',(Join-Path $repo 'src\text.asm'),'-o',$textObj)
+    Invoke-Tool $nasm @('-f','win64',(Join-Path $repo 'tests\text_tests.asm'),'-o',$testObj)
+    Invoke-Tool $lld @('/subsystem:console','/entry:Start','/nodefaultlib','/machine:x64',('/out:' + $exe),$testObj,$textObj,$kernel32)
     Write-Output "Built $exe"
     exit 0
 }
