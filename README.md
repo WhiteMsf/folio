@@ -37,6 +37,7 @@ Runtime imports are limited to `KERNEL32.dll` and `USER32.dll`. The product has 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\build_test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\text_test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\process_test.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\edit_layout_test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\pe_test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\file_roundtrip_test.ps1
 ```

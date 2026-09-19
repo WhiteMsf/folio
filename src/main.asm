@@ -81,6 +81,7 @@ extern DestroyWindow
 extern PostQuitMessage
 extern MessageBoxW
 extern EnableWindow
+extern GetClientRect
 extern GetWindowTextLengthW
 extern GetWindowTextW
 extern utf8_to_utf16
@@ -217,6 +218,11 @@ Start:
     call ShowWindow
     mov rcx, [h_main]
     call UpdateWindow
+    mov rcx, [h_edit]
+    test rcx, rcx
+    jz .message_loop_setup
+    call SetFocus
+.message_loop_setup:
 
     lea r12, [rsp+20h]
 .message_loop:
@@ -285,20 +291,42 @@ WndProc:
     mov qword [rsp+58h], 0
     call CreateWindowExW
     mov [h_edit], rax
-    mov rcx, rax
+    test rax, rax
+    jz .create_return
+    ; WM_SIZE may have run before h_edit was published. Apply the initial
+    ; client rectangle explicitly after CreateWindowExW returns.
+    mov rcx, [rsp+80h]
+    lea rdx, [rsp+60h]
+    call GetClientRect
+    test eax, eax
+    jz .focus_edit
+    mov rcx, [h_edit]
+    xor edx, edx
+    xor r8d, r8d
+    mov r9d, [rsp+68h]
+    mov eax, [rsp+6ch]
+    mov [rsp+20h], eax
+    mov qword [rsp+28h], 1
+    call MoveWindow
+.focus_edit:
+    mov rcx, [h_edit]
     call SetFocus
+.create_return:
     xor eax, eax
     jmp .return
 
 .size:
+    ; MoveWindow has six parameters: hWnd, X, Y, width, height, repaint.
     mov r10, [rsp+98h]
     mov rcx, [h_edit]
     xor edx, edx
-    mov r8d, r10d
-    and r8d, 0ffffh
+    xor r8d, r8d
     mov r9d, r10d
-    shr r9d, 16
-    mov qword [rsp+20h], 1
+    and r9d, 0ffffh
+    mov eax, r10d
+    shr eax, 16
+    mov [rsp+20h], eax
+    mov qword [rsp+28h], 1
     call MoveWindow
     xor eax, eax
     jmp .return
