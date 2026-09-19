@@ -84,6 +84,7 @@ extern EnableWindow
 extern GetClientRect
 extern GetWindowTextLengthW
 extern GetWindowTextW
+extern BuildTitle
 extern utf8_to_utf16
 extern utf16_to_utf8
 
@@ -108,7 +109,6 @@ save_prompt     dw 'S','a','v','e',' ','f','i','l','e',0
 ok_label        dw 'O','K',0
 cancel_label    dw 'C','a','n','c','e','l',0
 temp_prefix     dw 'M','S','F',0
-title_prefix    dw 'M','S','F',' ','N','o','t','e','p','a','d',' ','-',' ',0
 operation_error dw 'T','h','e',' ','f','i','l','e',' ','o','p','e','r','a','t','i','o','n',' ','f','a','i','l','e','d','.',0
 invalid_utf8    dw 'T','h','e',' ','f','i','l','e',' ','i','s',' ','n','o','t',' ','v','a','l','i','d',' ','U','T','F','-','8','.',0
 
@@ -319,6 +319,8 @@ WndProc:
     ; MoveWindow has six parameters: hWnd, X, Y, width, height, repaint.
     mov r10, [rsp+98h]
     mov rcx, [h_edit]
+    test rcx, rcx
+    jz .size_return
     xor edx, edx
     xor r8d, r8d
     mov r9d, r10d
@@ -328,6 +330,7 @@ WndProc:
     mov [rsp+20h], eax
     mov qword [rsp+28h], 1
     call MoveWindow
+.size_return:
     xor eax, eax
     jmp .return
 
@@ -448,52 +451,21 @@ UpdateTitle:
     push rsi
     push rdi
     sub rsp, 28h
-    mov rcx, [h_main]
     cmp word [current_path], 0
     je .simple_title
-    lea rdi, [rel title_buffer]
-    cmp dword [dirty], 0
-    je .copy_prefix
-    mov ax, '*'
-    stosw
-.copy_prefix:
-    lea rsi, [rel title_prefix]
-.prefix_loop:
-    lodsw
-    stosw
-    test ax, ax
-    jnz .prefix_loop
-    dec rdi
-    lea rsi, [rel current_path]
-    xor r10d, r10d
-.find_name:
-    mov ax, [rsi]
-    test ax, ax
-    jz .name_found
-    cmp ax, '\\'
-    je .slash_found
-    cmp ax, '/'
-    je .slash_found
-    add rsi, 2
-    jmp .find_name
-.slash_found:
-    lea r10, [rsi+2]
-    add rsi, 2
-    jmp .find_name
-.name_found:
-    test r10, r10
-    jz .use_full_path
-    mov rsi, r10
-.use_full_path:
-.name_loop:
-    lodsw
-    stosw
-    test ax, ax
-    jnz .name_loop
+    lea rcx, [rel current_path]
+    mov edx, [dirty]
+    lea r8, [rel title_buffer]
+    mov r9d, 1100
+    call BuildTitle
+    cmp rax, -1
+    je .simple_title
+    mov rcx, [h_main]
     lea rdx, [rel title_buffer]
     call SetWindowTextW
     jmp .title_done
 .simple_title:
+    mov rcx, [h_main]
     cmp dword [dirty], 0
     jne .dirty_simple
     lea rdx, [rel title_clean]
@@ -687,8 +659,9 @@ ReenableMain:
     ret
 
 CompletePrompt:
-    ; Called from PromptProc with RSP=8 mod 16. Keep nested WinAPI calls aligned.
-    sub rsp, 8
+    ; Called from PromptProc with RSP=8 mod 16. Reserve the complete 20h
+    ; shadow space plus 8 bytes of alignment for nested calls.
+    sub rsp, 28h
     call ReenableMain
     cmp dword [prompt_mode], 1
     jne .complete_save
@@ -711,7 +684,7 @@ CompletePrompt:
     mov dword [dirty], 0
     call UpdateTitle
 .complete_done:
-    add rsp, 8
+    add rsp, 28h
     ret
 
 ReportError:
@@ -786,7 +759,8 @@ RestorePreviousPath:
 MakeTempPath:
     push rsi
     push rdi
-    sub rsp, 8
+    ; The pushes leave RSP at 8 mod 16. Reserve shadow space and realign.
+    sub rsp, 28h
     lea rsi, [rel current_path]
     xor r10, r10
     xor r11d, r11d
@@ -797,9 +771,9 @@ MakeTempPath:
     inc r11d
     cmp r11d, 900
     ja .temp_fail
-    cmp ax, '\\'
+    cmp ax, 005ch
     je .remember_slash
-    cmp ax, '/'
+    cmp ax, 002fh
     je .remember_slash
     add rsi, 2
     jmp .scan_path
@@ -836,13 +810,13 @@ MakeTempPath:
     test eax, eax
     jz .temp_fail
     mov eax, 1
-    add rsp, 8
+    add rsp, 28h
     pop rdi
     pop rsi
     ret
 .temp_fail:
     xor eax, eax
-    add rsp, 8
+    add rsp, 28h
     pop rdi
     pop rsi
     ret

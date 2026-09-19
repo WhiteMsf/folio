@@ -43,9 +43,11 @@ if ($TextTest) {
 }
 
 $textObj = Join-Path $build 'text.obj'
+$titleObj = Join-Path $build 'title.obj'
 $mainObj = Join-Path $build 'main.obj'
 $exe = Join-Path $build 'msf-notepad.exe'
 Invoke-Tool $nasm @('-f','win64',(Join-Path $repo 'src\text.asm'),'-o',$textObj)
+Invoke-Tool $nasm @('-f','win64',(Join-Path $repo 'src\title.asm'),'-o',$titleObj)
 Invoke-Tool $nasm @('-f','win64',(Join-Path $repo 'src\main.asm'),'-o',$mainObj)
-Invoke-Tool $lld @('/subsystem:windows','/entry:Start','/nodefaultlib','/machine:x64',('/out:' + $exe),$mainObj,$textObj,$kernel32,$user32)
+Invoke-Tool $lld @('/subsystem:windows','/entry:Start','/nodefaultlib','/machine:x64','/dynamicbase:no','/highentropyva:no',('/out:' + $exe),$mainObj,$titleObj,$textObj,$kernel32,$user32)
 Write-Output "Built $exe"
