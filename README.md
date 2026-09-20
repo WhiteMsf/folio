@@ -42,18 +42,32 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\prompt_cancel_test.p
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\title_path_test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\abi_audit_test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\pe_test.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\file_safety_test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\file_roundtrip_test.ps1
 ```
 
 The build, text conversion, startup, resize, and clean-close tests pass in the current environment. The file round-trip harness currently reaches the native path prompt but cannot inject interactive text in this non-interactive desktop session; it remains intentionally red until the real UI path-entry flow is exercised. No visual desktop automation surface is available in this session.
 
-The title/path regression is deterministic and exercises relative paths, both UTF-16 separators, a dirty title, an accented character, a supplementary-plane emoji, and the title-buffer capacity check. It tests the platform-independent title builder directly. The end-to-end GUI title check for a real Unicode-named file remains a manual validation item.
+The title/path regression is deterministic and exercises relative paths, both UTF-16 separators, a dirty title, an accented character, a supplementary-plane emoji, and the title-buffer capacity check. It tests the platform-independent title builder directly. The file-safety regression uses disposable fixtures and native file APIs to verify partial-write rejection, failed replacement preservation, temporary cleanup, invalid-destination cleanup, and successful replacement; it does not claim to be GUI SavePath integration.
 
 ## Manual validation record
 
 In an interactive Windows session, the basic file flow was manually validated: created `hello.txt`, typed `hello world`, saved it, cleared the editor, reopened the file, and recovered the original text. This manual result is recorded separately from the automated round-trip harness, which remains red because its synthetic path-entry injection is not valid in the current session.
 
-Additional validation status: Unicode conversion (accented text and supplementary-plane emoji) passes in the independent text tests; prompt cancellation passes automatically; same-path replacement and failure cleanup are implemented but still require interactive I/O-failure validation. No result is claimed for a failure case that was not actually induced.
+`MANUAL_UNICODE_ROUNDTRIP_PASS`: in an interactive Windows session, a file with an accented and emoji filename was saved, the process was closed, and the file was reopened with its Unicode content and displayed title preserved. This is manual evidence and is intentionally separate from the automated round-trip harness.
+
+Additional validation status: Unicode conversion (accented text and supplementary-plane emoji) passes in the independent text tests; prompt cancellation passes automatically; the deterministic native I/O contract test passes; same-path replacement and cleanup still require direct GUI SavePath validation for final release sign-off. No unexecuted GUI failure case is claimed as PASS.
+
+## v0.1 manual release checklist
+
+Use disposable files under a temporary directory; do not use the user's `hello.txt` or the manually validated Unicode file.
+
+1. Save As to a new disposable path, edit, save again to the same path, close, and reopen. Confirm the replacement is complete and the previous content is not mixed in.
+2. Open Save As, enter a disposable path, cancel, and confirm the current document and title remain unchanged.
+3. Save As to a destination with a nonexistent parent or otherwise invalid path. Confirm an error is shown, the original file remains byte-for-byte unchanged, and no temporary file remains in its directory.
+4. Force a replacement failure by keeping the destination open without sharing from another process. Attempt Save, confirm the error, verify the original bytes remain, then release the lock and confirm a later save succeeds.
+
+These four GUI checks are pending manual confirmation. The automated graphical round-trip remains a harness limitation: it finds the native path prompt and path edit, but synthetic acceptance does not complete the dialog in this environment. The product code was not changed to accommodate that harness.
 
 ## PE configuration audit
 
