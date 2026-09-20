@@ -46,7 +46,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\file_safety_test.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\file_roundtrip_test.ps1
 ```
 
-The build, text conversion, startup, resize, and clean-close tests pass in the current environment. The file round-trip harness currently reaches the native path prompt but cannot inject interactive text in this non-interactive desktop session; it remains intentionally red until the real UI path-entry flow is exercised. No visual desktop automation surface is available in this session.
+Automated status for the current v0.1.0 candidate: build, text conversion, startup, resize, clean-close, prompt cancellation, title/path regression, ABI audit, PE audit, and native I/O safety all pass. `file_roundtrip_test.ps1` remains red because the graphical harness reaches the native path prompt but cannot complete synthetic path acceptance in this environment. It is not counted as a product failure or as an automated pass.
 
 The title/path regression is deterministic and exercises relative paths, both UTF-16 separators, a dirty title, an accented character, a supplementary-plane emoji, and the title-buffer capacity check. It tests the platform-independent title builder directly. The file-safety regression uses disposable fixtures and native file APIs to verify partial-write rejection, failed replacement preservation, temporary cleanup, invalid-destination cleanup, and successful replacement; it does not claim to be GUI SavePath integration.
 
@@ -56,7 +56,7 @@ In an interactive Windows session, the basic file flow was manually validated: c
 
 `MANUAL_UNICODE_ROUNDTRIP_PASS`: in an interactive Windows session, a file with an accented and emoji filename was saved, the process was closed, and the file was reopened with its Unicode content and displayed title preserved. This is manual evidence and is intentionally separate from the automated round-trip harness.
 
-Additional validation status: Unicode conversion (accented text and supplementary-plane emoji) passes in the independent text tests; prompt cancellation passes automatically; the deterministic native I/O contract test passes; same-path replacement and cleanup still require direct GUI SavePath validation for final release sign-off. No unexecuted GUI failure case is claimed as PASS.
+Additional validation status: Unicode conversion (accented text and supplementary-plane emoji) passes in the independent text tests; prompt cancellation passes automatically; the deterministic native I/O contract test passes. The user manually confirmed same-path overwrite, Save As cancellation, invalid destination handling, and replacement failure with original-file preservation. These are recorded as manual PASS and are not attributed to the graphical harness.
 
 ## v0.1 manual release checklist
 
@@ -67,7 +67,7 @@ Use disposable files under a temporary directory; do not use the user's `hello.t
 3. Save As to a destination with a nonexistent parent or otherwise invalid path. Confirm an error is shown, the original file remains byte-for-byte unchanged, and no temporary file remains in its directory.
 4. Force a replacement failure by keeping the destination open without sharing from another process. Attempt Save, confirm the error, verify the original bytes remain, then release the lock and confirm a later save succeeds.
 
-These four GUI checks are pending manual confirmation. The automated graphical round-trip remains a harness limitation: it finds the native path prompt and path edit, but synthetic acceptance does not complete the dialog in this environment. The product code was not changed to accommodate that harness.
+Manual result: `MANUAL_SAME_PATH_OVERWRITE_PASS`, `MANUAL_SAVE_AS_CANCEL_PASS`, `MANUAL_INVALID_DESTINATION_PASS`, and `MANUAL_REPLACEMENT_FAILURE_PRESERVES_ORIGINAL_PASS`. The automated graphical round-trip remains a harness limitation: it finds the native path prompt and path edit, but synthetic acceptance does not complete the dialog in this environment. The product code was not changed to accommodate that harness.
 
 ## PE configuration audit
 
