@@ -1,57 +1,42 @@
 # Folio
 
-Folio is a small native Windows x86-64 text editor written in NASM Assembly. It currently uses the native Unicode `EDIT` control as its temporary editing backend and reads/writes UTF-8 TXT files.
+A lightweight text editor, vibecoded in x86-64 Assembly.
 
-## Requirements
+Folio is a small, native text editor originally built for Windows using NASM and the Win32 API. It started as an experiment in building a usable editor with minimal dependencies and a small executable.
 
-- Windows x86-64.
-- NASM 3.02 portable at `tools\nasm\nasm.exe`.
-- LLVM `lld-link.exe`.
-- Windows SDK x64 import libraries.
+The long-term plan is to port Folio to **PolyOS**, our operating system project.
 
-The runtime has no CRT, libc, .NET, GUI framework, or third-party Assembly dependency. Explicit imports are limited to `KERNEL32.dll` and `USER32.dll`. Build tools are not runtime dependencies.
+## Current state
 
-## Clone, build, and run
+Folio v0.1.0 supports basic text editing, opening and saving UTF-8 files, Unicode filenames, and safe file replacement.
 
-The repository is intended to be cloned as `folio`:
+The Windows version uses the native Win32 `EDIT` control. The text conversion core is kept separate from the Windows-specific code to make future ports easier.
+
+## Building
+
+Requirements:
+
+* Windows
+* NASM
+* LLVM `lld-link`
+* Windows SDK
+* PowerShell
 
 ```powershell
-git clone https://github.com/OWNER/folio.git
+git clone https://github.com/WhiteMsf/folio.git
 cd folio
-```
-
-In this workspace, build from `D:\projects\msf-notepad` with:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+.\build.ps1
 .\build\folio.exe
 ```
 
-The build uses explicit tool paths and does not modify the system `PATH`.
-
 ## Tests
 
-Run an individual test with:
+See the `tests/` directory. The GUI round-trip automation has a known limitation in environments without reliable interactive desktop input; manual file round-trip tests have passed.
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\pe_test.ps1
-```
+## Status
 
-The test scripts cover build, GUI startup and layout, text conversion, title/path handling, ABI and PE checks, prompt cancellation, and native I/O safety. `file_roundtrip_test.ps1` remains a known red test because its synthetic graphical path-entry automation cannot complete the native prompt in the current environment; this is not treated as an automated product pass.
+Windows is the only implemented platform. PolyOS support is planned, not yet implemented or supported.
 
-## Structure
+## Development
 
-- `src/main.asm` — Windows GUI, document state, and file workflow.
-- `src/text.asm` — WinAPI-independent UTF-8/UTF-16 conversion.
-- `src/title.asm` — WinAPI-independent title/path formatting.
-- `tests/` — Assembly and PowerShell tests.
-- `tools/` — build-tool documentation and local tools.
-- `build/` — generated objects and executables; ignored by Git.
-
-## Known limitations
-
-Windows is the only implemented platform. Linux and PolyOS are not modified. The native `EDIT` control is temporary and is not the future portable text engine. The editor has finite document/path limits and does not provide tabs, plugins, custom rendering, IME handling, or complex text shaping. The PE has no relocation or unwind directory and is built without ASLR metadata. The graphical round-trip harness remains limited as described above.
-
-The v0.1.0 manual validations remain recorded: basic round-trip, Unicode filename/content/title round-trip, same-path overwrite, Save As cancellation, invalid destination handling, and replacement failure with original preservation. These results are manual evidence and are not attributed to the graphical harness.
-
-The existing `v0.1.0` tag and historical commits retain the project identity used at that time. This rename is a later commit; no new functionality is introduced.
+Folio is an experimental, AI-assisted project. Its initial implementation was developed with Codex, with human-directed design, review and testing.
