@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$exe = Join-Path $repo 'build\msf-notepad.exe'
+$exe = Join-Path $repo 'build\folio.exe'
 $fixtureDir = Join-Path $repo 'tests\fixtures'
 $fixture = Join-Path $fixtureDir 'round trip spaced.txt'
 New-Item -ItemType Directory -Path $fixtureDir -Force | Out-Null
@@ -41,7 +41,7 @@ function Get-WindowText([IntPtr]$h) {
 }
 
 function Open-Through-Ui([string]$path) {
-    $main = Wait-Window 'MSFNotepad' 'MSF Notepad'
+    $main = Wait-Window 'MSFNotepad' 'Folio'
     if (-not [MsfNativeTest]::PostMessage($main, 0x111, [IntPtr]1002, [IntPtr]::Zero)) { throw 'Open command post failed' }
     $prompt = Wait-Window 'MSFPath' 'Open file'
     $pathEdit = [MsfNativeTest]::FindWindowEx($prompt, [IntPtr]::Zero, 'EDIT', $null)

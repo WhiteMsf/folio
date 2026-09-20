@@ -8,7 +8,7 @@ default rel
 global BuildTitle
 
 section .rdata
-title_prefix dw 'M','S','F',' ','N','o','t','e','p','a','d',' ','-',' '
+title_prefix dw 'F','o','l','i','o',' ','-',' '
 
 section .text
 BuildTitle:
@@ -50,7 +50,7 @@ BuildTitle:
 
 .count_done:
     mov eax, r11d
-    add eax, 14
+    add eax, 8
     test edx, edx
     jz .length_ready
     inc eax
@@ -66,7 +66,7 @@ BuildTitle:
     stosw
 .copy_prefix:
     lea rsi, [rel title_prefix]
-    mov ecx, 14
+    mov ecx, 8
     rep movsw
     mov rsi, r10
     mov ecx, r11d
@@ -75,7 +75,7 @@ BuildTitle:
     stosw
 
     mov eax, r11d
-    add eax, 14
+    add eax, 8
     test edx, edx
     jz .return
     inc eax

@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$exe = Join-Path $repo 'build\msf-notepad.exe'
+$exe = Join-Path $repo 'build\folio.exe'
 $readobj = 'C:\Program Files\LLVM\bin\llvm-readobj.exe'
 if (-not (Test-Path -LiteralPath $readobj)) { throw "llvm-readobj not found: $readobj" }
 if (-not (Test-Path -LiteralPath $exe)) { throw "Executable not found: $exe" }

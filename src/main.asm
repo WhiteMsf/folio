@@ -91,9 +91,9 @@ extern utf16_to_utf8
 section .data
 class_name      dw 'M','S','F','N','o','t','e','p','a','d',0
 edit_class      dw 'E','D','I','T',0
-window_title    dw 'M','S','F',' ','N','o','t','e','p','a','d',0
-title_clean     dw 'M','S','F',' ','N','o','t','e','p','a','d',0
-title_dirty     dw '*','M','S','F',' ','N','o','t','e','p','a','d',0
+window_title    dw 'F','o','l','i','o',0
+title_clean     dw 'F','o','l','i','o',0
+title_dirty     dw '*','F','o','l','i','o',0
 empty_text      dw 0
 new_label       dw '&','N','e','w',0
 open_label      dw '&','O','p','e','n',0
@@ -101,7 +101,7 @@ save_label      dw '&','S','a','v','e',0
 save_as_label   dw 'S','a','v','e',' ','&','A','s',0
 exit_label      dw 'E','&','x','i','t',0
 confirm_text    dw 'U','n','s','a','v','e','d',' ','c','h','a','n','g','e','s',' ','w','i','l','l',' ','b','e',' ','l','o','s','t','.',0
-error_caption   dw 'M','S','F',' ','N','o','t','e','p','a','d',0
+error_caption   dw 'F','o','l','i','o',0
 prompt_class    dw 'M','S','F','P','a','t','h',0
 button_class    dw 'B','U','T','T','O','N',0
 open_prompt     dw 'O','p','e','n',' ','f','i','l','e',0

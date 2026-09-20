@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$exe = Join-Path $repo 'build\msf-notepad.exe'
+$exe = Join-Path $repo 'build\folio.exe'
 
 Add-Type -TypeDefinition @'
 using System;
@@ -27,7 +27,7 @@ function Wait-Window([string]$class, [string]$title, [int]$timeoutMs = 3000) {
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'build.ps1') | Out-Host
 $p = Start-Process -FilePath $exe -PassThru
 try {
-    $main = Wait-Window 'MSFNotepad' 'MSF Notepad'
+    $main = Wait-Window 'MSFNotepad' 'Folio'
     [void][MsfCancelTest]::PostMessage($main, 0x111, [IntPtr]1002, [IntPtr]::Zero)
     $prompt = Wait-Window 'MSFPath' 'Open file'
     $cancel = [MsfCancelTest]::FindWindowEx($prompt, [IntPtr]::Zero, 'BUTTON', 'Cancel')

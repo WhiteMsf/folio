@@ -45,7 +45,7 @@ if ($TextTest) {
 $textObj = Join-Path $build 'text.obj'
 $titleObj = Join-Path $build 'title.obj'
 $mainObj = Join-Path $build 'main.obj'
-$exe = Join-Path $build 'msf-notepad.exe'
+$exe = Join-Path $build 'folio.exe'
 Invoke-Tool $nasm @('-f','win64',(Join-Path $repo 'src\text.asm'),'-o',$textObj)
 Invoke-Tool $nasm @('-f','win64',(Join-Path $repo 'src\title.asm'),'-o',$titleObj)
 Invoke-Tool $nasm @('-f','win64',(Join-Path $repo 'src\main.asm'),'-o',$mainObj)

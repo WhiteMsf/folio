@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$exe = Join-Path $repo 'build\msf-notepad.exe'
+$exe = Join-Path $repo 'build\folio.exe'
 
 Add-Type -TypeDefinition @'
 using System;
@@ -23,7 +23,7 @@ $p = Start-Process -FilePath $exe -PassThru
 try {
     $end = [Environment]::TickCount + 3000
     do {
-        $main = [MsfLayoutTest]::FindWindow('MSFNotepad', 'MSF Notepad')
+        $main = [MsfLayoutTest]::FindWindow('MSFNotepad', 'Folio')
         if ($main -ne [IntPtr]::Zero) { break }
         Start-Sleep -Milliseconds 25
     } while ([Environment]::TickCount -lt $end)
