@@ -37,6 +37,10 @@ See the `tests/` directory. The GUI round-trip automation has a known limitation
 
 Windows is the only implemented platform. PolyOS support is planned, not yet implemented or supported.
 
+## License
+
+Folio is licensed under the MIT License. See [LICENSE](LICENSE). The locally downloaded NASM 3.02 build tool remains under its separate BSD-2-Clause license; it is build-time tooling and is not relicensed by Folio. See [tools documentation](tools/README.md).
+
 ## Development
 
 Folio is an experimental, AI-assisted project. Its initial implementation was developed with Codex, with human-directed design, review and testing.

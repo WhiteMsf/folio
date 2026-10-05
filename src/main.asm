@@ -1,3 +1,4 @@
+; SPDX-License-Identifier: MIT
 bits 64
 default rel
 
